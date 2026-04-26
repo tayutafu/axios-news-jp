@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axios ニュース | 完全日本語版 (自動更新)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-black tracking-tighter text-blue-900">AXIOS <span class="text-red-600">JP</span></h1>
+            <div id="status" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Live: Connecting...</div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div id="loader" class="text-center py-20 text-gray-400">
+            <p class="animate-pulse">最新ニュースを翻訳中...</p>
+        </div>
+
+        <div id="news-container" class="space-y-6 hidden">
+            </div>
+    </main>
+
+    <script>
+        // 【重要】ここにGoogle Apps ScriptでデプロイしたURLを入力してください
+        const TRANSLATE_PROXY_URL = 'https://script.google.com/macros/s/AKfycbxO5amqVsAOnVwmLkHfhibEMFy1yURvOSgGHGaV4i_RyzydGbNbuY2jyq3lWoNoku4e/exec'; 
+
+        async function loadNews() {
+            try {
+                const response = await fetch(TRANSLATE_PROXY_URL);
+                const data = await response.json();
+                render(data);
+                document.getElementById('status').innerText = 'Live: Updated';
+            } catch (e) {
+                document.getElementById('loader').innerText = 'ニュースの取得または翻訳に失敗しました。';
+            } finally {
+                document.getElementById('loader').classList.add('hidden');
+                document.getElementById('news-container').classList.remove('hidden');
+            }
+        }
+
+        function render(articles) {
+            const container = document.getElementById('news-container');
+            container.innerHTML = articles.map(article => `
+                <article class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:border-blue-200 transition-all">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="text-[10px] font-black text-blue-600 uppercase border-b-2 border-blue-600">Axios News</span>
+                        <span class="text-[10px] text-gray-400">${new Date(article.pubDate).toLocaleString('ja-JP')}</span>
+                    </div>
+                    <h2 class="text-xl font-bold mb-3 text-gray-900 leading-snug">${article.title}</h2>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-4">${article.description}</p>
+                    <div class="flex justify-between items-center pt-4 border-t border-gray-50">
+                        <span class="text-xs text-gray-400 font-medium">${article.author}</span>
+                        <a href="${article.link}" target="_blank" class="text-blue-600 font-bold text-sm hover:underline italic">Smart Brevity™ 原文 &rarr;</a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        loadNews();
+    </script>
+</body>
+</html>
